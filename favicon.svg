@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="shell" cx="38%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#ffc28a"/>
+      <stop offset=".45" stop-color="#ff7a1a"/>
+      <stop offset="1" stop-color="#b84300"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff7a1a" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#070a18"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="12.5" fill="none" stroke="#22e6ff" stroke-width="3"/>
+  <ellipse cx="32" cy="52" rx="20" ry="6" fill="url(#glow)"/>
+  <ellipse cx="32" cy="51" rx="13" ry="3.2" fill="none" stroke="#ffa04a" stroke-width="2.6"/>
+  <circle cx="32" cy="30" r="18" fill="url(#shell)"/>
+  <path d="M17.5 27 Q32 19 46.5 27 L45 36 Q32 41 19 36 Z" fill="#0a0f24"/>
+  <rect x="24.5" y="26" width="4.2" height="7" rx="2.1" fill="#8ff8ff"/>
+  <rect x="35.3" y="26" width="4.2" height="7" rx="2.1" fill="#8ff8ff"/>
+  <line x1="36" y1="12.5" x2="38.5" y2="7" stroke="#c9cfdc" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="38.8" cy="6.5" r="2.6" fill="#ffd36a"/>
+</svg>
