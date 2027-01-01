@@ -9,6 +9,7 @@ by Jonas Lund 2026
 |---|---|---|---|
 | Move | Arrow keys / WASD | D-pad or left stick | Swipe anywhere or use the on-screen pad |
 | Start / confirm | Enter / Space | A (Cross) | Tap PRESS START |
+| Exit to game selector (start screen) | Click EXIT GAME | B (Circle) | Tap EXIT GAME |
 | Pause | P / Esc | Start (Options) | ❚❚ button |
 | Camera (arcade / chase) | C | Y (Triangle) | ◎ button |
 | Sound | M | Back (Share) | ♪ button |

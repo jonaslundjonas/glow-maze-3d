@@ -45,6 +45,8 @@ canvas{display:block;touch-action:none}
 .gem{width:14px;height:14px;background:var(--neon);transform:rotate(45deg);box-shadow:0 0 8px var(--neon)}
 .big{font-family:inherit;font-size:clamp(14px,4vw,20px);padding:16px 36px;border-radius:6px;border:2px solid var(--neon);background:#0006;color:#fff;cursor:pointer;box-shadow:0 0 10px var(--neon);touch-action:manipulation;animation:pulse 1.4s ease-in-out infinite}
 .big:active{transform:scale(.96)}
+.big.exit{font-size:clamp(11px,3vw,14px);padding:11px 26px;border-color:var(--hot);box-shadow:0 0 8px var(--hot);animation:none}
+.btnrow{display:flex;flex-direction:column;align-items:center;gap:14px}
 @keyframes pulse{50%{box-shadow:0 0 20px var(--neon)}}
 #msg{position:fixed;left:0;right:0;top:44%;text-align:center;font-size:clamp(16px,5vw,30px);color:#fff;pointer-events:none;text-shadow:0 0 8px var(--hero),0 2px 0 #000;z-index:4;line-height:1.8}
 #msg small{display:block;font-size:.5em;color:var(--neon)}
@@ -644,8 +646,8 @@ function titleScreen() {
   showOverlay(`<h1>GLOW<br><em>MAZE</em> 3D</h1>
   <div class="legend"><span><i class="dot"></i>10</span><span><i class="orb"></i>50</span><span><i class="gem"></i>BONUS</span></div>
   <p>Clear every dot. Dodge the glitch bots.<br>Grab an orb and hunt them down!</p>
-  <button class="big" data-act="play">PRESS START</button>
-  <p class="help">${coarse ? 'SWIPE OR USE THE PAD' : 'ARROWS / WASD · P PAUSE · C CAMERA · M SOUND · G GRAPHICS<br>CONTROLLER: D-PAD / STICK · A START · START PAUSE · Y CAMERA'}</p>
+  <div class="btnrow"><button class="big" data-act="play">PRESS START</button><button class="big exit" data-act="exit">EXIT GAME</button></div>
+  <p class="help">${coarse ? 'SWIPE OR USE THE PAD' : 'ARROWS / WASD · P PAUSE · C CAMERA · M SOUND · G GRAPHICS<br>CONTROLLER: D-PAD / STICK · A START · B EXIT · START PAUSE · Y CAMERA'}</p>
   <p class="credit">BY JONAS LUND 2026</p>`);
 }
 
@@ -1093,6 +1095,9 @@ function toggleQuality() { quality = quality === 'high' ? 'low' : 'high'; store.
 let toastT = null;
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
 
+const EXIT_URL = 'https://jonaslundjonas.github.io/game-selector/';
+function exitGame() { powerHum(false); location.href = EXIT_URL; }
+
 /* ================= GAME CONTROLLER ================= */
 const pad = { prev: [], gp: null, dirHeld: null };
 addEventListener('gamepadconnected', e => toast('CONTROLLER CONNECTED'));
@@ -1114,7 +1119,7 @@ function pollPad() {
   if (down(12)) d = U; else if (down(13)) d = Dn; else if (down(14)) d = L; else if (down(15)) d = R;
   else if (Math.hypot(ax, ay) > .5) d = Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? R : L) : (ay > 0 ? Dn : U);
   if (d) setDir(d);
-  if (S.state === 'title' || S.state === 'gameover') { if (hit(0) || hit(9)) startGame(); }
+  if (S.state === 'title' || S.state === 'gameover') { if (hit(0) || hit(9)) startGame(); else if (S.state === 'title' && hit(1)) exitGame(); }
   else if (S.state === 'paused') { if (hit(0) || hit(1) || hit(9)) togglePause(); }
   else if (hit(9)) togglePause();
   if (hit(3)) toggleCam();
@@ -1160,7 +1165,7 @@ const PADMAP = { u: U, d: Dn, l: L, r: R };
 document.querySelectorAll('#pad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); setDir(PADMAP[b.dataset.d]); }));
 overlay.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  if (b.dataset.act === 'play') startGame(); else if (b.dataset.act === 'resume') togglePause();
+  if (b.dataset.act === 'play') startGame(); else if (b.dataset.act === 'resume') togglePause(); else if (b.dataset.act === 'exit') exitGame();
 });
 $('bPause').onclick = togglePause;
 $('bCam').onclick = toggleCam;
