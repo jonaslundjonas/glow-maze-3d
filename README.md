@@ -5,15 +5,20 @@ A neon arcade maze game in 3D, playable on a computer or a phone. Steer Glim, th
 by Jonas Lund 2026
 
 ## Controls
-| | Computer | Phone |
-|---|---|---|
-| Move | Arrow keys / WASD | Swipe anywhere or use the on-screen pad |
-| Pause | P / Esc | ❚❚ button |
-| Camera (arcade / chase) | C | ◎ button |
-| Sound | M | ♪ button |
+| | Keyboard | Game controller | Phone |
+|---|---|---|---|
+| Move | Arrow keys / WASD | D-pad or left stick | Swipe anywhere or use the on-screen pad |
+| Start / confirm | Enter / Space | A (Cross) | Tap PRESS START |
+| Pause | P / Esc | Start (Options) | ❚❚ button |
+| Camera (arcade / chase) | C | Y (Triangle) | ◎ button |
+| Sound | M | Back (Share) | ♪ button |
+| Graphics (high / fast) | G | X (Square) | HD button |
+
+Any standard USB or Bluetooth controller works (Xbox, PlayStation, Switch Pro, 8BitDo…), with rumble where supported.
 
 ## Features
-- 3D neon look built with three.js: perspective arcade camera, chase camera, glossy walls with real shadows and reflections
+- 3D neon look built with three.js: perspective arcade camera with a swooping stage intro, chase camera, glossy walls with real shadows, a mirror-polished floor, starfield sky, drifting light dust, light trails, floor ripples, anti-aliasing and a cinematic finish (vignette, subtle film grain, power-mode tint)
+- Graphics quality switch (HD button / G): High for computers, Fast for phones and older machines
 - Detailed characters: Glim the hover-drone (visor face, thrusters, banking turns) and 4 unique glitch bots (Spike, Prism, Rotor, Halo) with expressive eyes
 - Each bot has its own hunting style, scatter/chase phases, and power orbs with combo scoring (200 / 400 / 800 / 1600)
 - Relaxed opening stages (slow, wandering bots), then difficulty rises each stage; endless stages with rotating neon color themes
