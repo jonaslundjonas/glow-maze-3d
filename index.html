@@ -46,6 +46,8 @@ canvas{display:block;touch-action:none}
 .big{font-family:inherit;font-size:clamp(14px,4vw,20px);padding:16px 36px;border-radius:6px;border:2px solid var(--neon);background:#0006;color:#fff;cursor:pointer;box-shadow:0 0 10px var(--neon);touch-action:manipulation;animation:pulse 1.4s ease-in-out infinite}
 .big:active{transform:scale(.96)}
 .big.exit{font-size:clamp(11px,3vw,14px);padding:11px 26px;border-color:var(--hot);box-shadow:0 0 8px var(--hot);animation:none}
+.big.sel{outline:3px solid #fff;outline-offset:5px;background:#ffffff2e}
+.btnrow:has(.sel) .big:not(.sel){opacity:.6;animation:none}
 .btnrow{display:flex;flex-direction:column;align-items:center;gap:14px}
 @keyframes pulse{50%{box-shadow:0 0 20px var(--neon)}}
 #msg{position:fixed;left:0;right:0;top:44%;text-align:center;font-size:clamp(16px,5vw,30px);color:#fff;pointer-events:none;text-shadow:0 0 8px var(--hero),0 2px 0 #000;z-index:4;line-height:1.8}
@@ -639,15 +641,28 @@ function hud() {
   $('bottom').innerHTML = '<i class="life"></i>'.repeat(Math.max(0, S.lives - 1));
 }
 const showMsg = h => { msg.innerHTML = h; };
-function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove('hidden'); }
+function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove('hidden'); menuSel = 0; if (menuOn) menuSelect(0); }
 const hideOverlay = () => overlay.classList.add('hidden');
+
+/* Menu selection with controller or arrow keys. The highlight stays hidden until one of them is used. */
+let menuSel = 0, menuOn = false;
+const menuBtns = () => overlay.classList.contains('hidden') ? [] : [...overlay.querySelectorAll('[data-act]')];
+function menuSelect(i) {
+  menuOn = true;
+  const b = menuBtns(); if (!b.length) return;
+  menuSel = Math.max(0, Math.min(b.length - 1, i));
+  b.forEach((x, n) => x.classList.toggle('sel', n === menuSel));
+}
+const menuStep = d => menuSelect(menuSel + (d === U || d === L ? -1 : 1));
+const menuPick = () => menuBtns()[menuSel]?.click();
+overlay.addEventListener('focusin', e => { const i = menuBtns().indexOf(e.target); if (i >= 0) menuSelect(i); });
 
 function titleScreen() {
   showOverlay(`<h1>GLOW<br><em>MAZE</em> 3D</h1>
   <div class="legend"><span><i class="dot"></i>10</span><span><i class="orb"></i>50</span><span><i class="gem"></i>BONUS</span></div>
   <p>Clear every dot. Dodge the glitch bots.<br>Grab an orb and hunt them down!</p>
   <div class="btnrow"><button class="big" data-act="play">PRESS START</button><button class="big exit" data-act="exit">EXIT GAME</button></div>
-  <p class="help">${coarse ? 'SWIPE OR USE THE PAD' : 'ARROWS / WASD · P PAUSE · C CAMERA · M SOUND · G GRAPHICS<br>CONTROLLER: D-PAD / STICK · A START · B EXIT · START PAUSE · Y CAMERA'}</p>
+  <p class="help">${coarse ? 'SWIPE OR USE THE PAD' : 'ARROWS / WASD · P PAUSE · C CAMERA · M SOUND · G GRAPHICS<br>CONTROLLER: D-PAD / STICK · A SELECT · B EXIT · START PAUSE · Y CAMERA'}</p>
   <p class="credit">BY JONAS LUND 2026</p>`);
 }
 
@@ -1099,33 +1114,51 @@ const EXIT_URL = 'https://jonaslundjonas.github.io/game-selector/';
 function exitGame() { powerHum(false); location.href = EXIT_URL; }
 
 /* ================= GAME CONTROLLER ================= */
-const pad = { prev: [], gp: null, dirHeld: null };
-addEventListener('gamepadconnected', e => toast('CONTROLLER CONNECTED'));
-addEventListener('gamepaddisconnected', () => { pad.gp = null; pad.prev = []; toast('CONTROLLER DISCONNECTED'); });
+const pad = { idx: -1, gp: null, seen: {} }, BOOT = performance.now();
+addEventListener('gamepadconnected', () => toast('CONTROLLER CONNECTED'));
+addEventListener('gamepaddisconnected', e => {
+  const i = e.gamepad.index; delete pad.seen[i];
+  toast('CONTROLLER DISCONNECTED');
+  if (i !== pad.idx) return;
+  pad.idx = -1; pad.gp = null;
+  if (S.state === 'play' || S.state === 'ready') togglePause();
+});
 function rumble(ms, strength) {
   const a = pad.gp && pad.gp.vibrationActuator;
   if (a && a.playEffect) a.playEffect('dual-rumble', { duration: ms, strongMagnitude: strength, weakMagnitude: strength * .6 }).catch(() => { });
 }
+function padDir(p) {
+  const down = i => !!(p.buttons[i] && p.buttons[i].pressed), ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+  if (down(12)) return U; if (down(13)) return Dn; if (down(14)) return L; if (down(15)) return R;
+  if (Math.hypot(ax, ay) > .5) return Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? R : L) : (ay > 0 ? Dn : U);
+  return null;
+}
 function pollPad() {
-  const list = navigator.getGamepads ? navigator.getGamepads() : [];
-  let gp = null;
-  for (const p of list) if (p && p.connected) { gp = p; break; }
-  pad.gp = gp;
-  if (!gp) return;
-  const down = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
-  const hit = i => down(i) && !pad.prev[i];
-  const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
-  let d = null;
-  if (down(12)) d = U; else if (down(13)) d = Dn; else if (down(14)) d = L; else if (down(15)) d = R;
-  else if (Math.hypot(ax, ay) > .5) d = Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? R : L) : (ay > 0 ? Dn : U);
-  if (d) setDir(d);
-  if (S.state === 'title' || S.state === 'gameover') { if (hit(0) || hit(9)) startGame(); else if (S.state === 'title' && hit(1)) exitGame(); }
+  const list = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected);
+  // Every slot is read, and the controller that was touched last is the one that steers.
+  for (const p of list) {
+    const now = { b: p.buttons.map(b => b.pressed), d: padDir(p) };
+    // A button still held from the previous page (the game selector) must not trigger anything here.
+    const old = pad.seen[p.index] || (performance.now() - BOOT < 1000 ? now : { b: [], d: null });
+    now.hit = now.b.map((v, i) => v && !old.b[i]);
+    now.turn = !!now.d && now.d !== old.d;
+    pad.seen[p.index] = now;
+    if (now.turn || now.hit.includes(true)) pad.idx = p.index;
+  }
+  if (list.length && !menuOn) menuSelect(menuSel);
+  pad.gp = list.find(p => p.index === pad.idx) || null;
+  if (!pad.gp) return;
+  const st = pad.seen[pad.idx], hit = i => !!st.hit[i];
+  if (st.d) setDir(st.d);
+  if (S.state === 'title' || S.state === 'gameover') {
+    if (st.turn) menuStep(st.d);
+    if (hit(0) || hit(9)) menuPick(); else if (S.state === 'title' && hit(1)) exitGame();
+  }
   else if (S.state === 'paused') { if (hit(0) || hit(1) || hit(9)) togglePause(); }
   else if (hit(9)) togglePause();
   if (hit(3)) toggleCam();
   if (hit(8)) { audioInit(); toggleMute(); }
   if (hit(2)) toggleQuality();
-  pad.prev = gp.buttons.map(b => b.pressed);
 }
 
 /* ================= INPUT ================= */
@@ -1136,14 +1169,14 @@ function setDir(d) {
 const KEYS = { ArrowUp: U, w: U, W: U, ArrowDown: Dn, s: Dn, S: Dn, ArrowLeft: L, a: L, A: L, ArrowRight: R, d: R, D: R };
 addEventListener('keydown', e => {
   const k = e.key;
-  if (KEYS[k]) { e.preventDefault(); setDir(KEYS[k]); return; }
+  if (KEYS[k]) { e.preventDefault(); setDir(KEYS[k]); if (S.state === 'title' || S.state === 'gameover') menuStep(KEYS[k]); return; }
   if (k === 'p' || k === 'P' || k === 'Escape') togglePause();
   else if (k === 'c' || k === 'C') toggleCam();
   else if (k === 'm' || k === 'M') { audioInit(); toggleMute(); }
   else if (k === 'g' || k === 'G') toggleQuality();
   else if (k === 'Enter' || k === ' ') {
     e.preventDefault();
-    if (S.state === 'title' || S.state === 'gameover') startGame(); else if (S.state === 'paused') togglePause();
+    if (S.state === 'title' || S.state === 'gameover') menuPick(); else if (S.state === 'paused') togglePause();
   }
 });
 let sw = null;

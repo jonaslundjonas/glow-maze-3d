@@ -8,8 +8,9 @@ by Jonas Lund 2026
 | | Keyboard | Game controller | Phone |
 |---|---|---|---|
 | Move | Arrow keys / WASD | D-pad or left stick | Swipe anywhere or use the on-screen pad |
+| Choose a menu button | Arrow keys | D-pad or left stick | Tap it |
 | Start / confirm | Enter / Space | A (Cross) | Tap PRESS START |
-| Exit to game selector (start screen) | Click EXIT GAME | B (Circle) | Tap EXIT GAME |
+| Exit to game selector (start screen) | Choose or click EXIT GAME | B (Circle), or choose EXIT GAME and press A | Tap EXIT GAME |
 | Pause | P / Esc | Start (Options) | ❚❚ button |
 | Camera (arcade / chase) | C | Y (Triangle) | ◎ button |
 | Sound | M | Back (Share) | ♪ button |
